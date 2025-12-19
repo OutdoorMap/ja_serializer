@@ -22,12 +22,12 @@ defmodule JaSerializer.PhoenixView do
         use PhoenixExample.Web, :controller
 
         def index(conn, _params) do
-          render conn, "index.json-api", data: Repo.all(Article)
+          render conn, "index.jsonapi", data: Repo.all(Article)
         end
 
         def show(conn, %{"id" => id}) do
           article = Repo.get(Article, id) |> Repo.preload([:comments])
-          render conn, "show.json-api", data: article,
+          render conn, "show.jsonapi", data: article,
             opts: [include: "comments"]
         end
 
@@ -37,7 +37,7 @@ defmodule JaSerializer.PhoenixView do
             {:ok, article} ->
               conn
               |> put_status(201)
-              |> render("show.json-api", data: article)
+              |> render("show.jsonapi", data: article)
             {:error, changeset} ->
               conn
               |> put_status(422)
@@ -53,15 +53,15 @@ defmodule JaSerializer.PhoenixView do
     quote do
       use JaSerializer, unquote(opts)
 
-      def render("index.json-api", data) do
+      def render("index.jsonapi", data) do
         JaSerializer.PhoenixView.render(__MODULE__, data)
       end
 
-      def render("show.json-api", data) do
+      def render("show.jsonapi", data) do
         JaSerializer.PhoenixView.render(__MODULE__, data)
       end
 
-      def render("errors.json-api", data) do
+      def render("errors.jsonapi", data) do
         JaSerializer.PhoenixView.render_errors(data)
       end
 
@@ -72,7 +72,7 @@ defmodule JaSerializer.PhoenixView do
           IO.ANSI.format([
             :red,
             :bright,
-            "warning: Please use index.json-api instead. This will stop working in a future version.\n"
+            "warning: Please use index.jsonapi instead. This will stop working in a future version.\n"
           ])
         )
 
@@ -85,7 +85,7 @@ defmodule JaSerializer.PhoenixView do
           IO.ANSI.format([
             :red,
             :bright,
-            "warning: Please use show.json-api instead. This will stop working in a future version.\n"
+            "warning: Please use show.jsonapi instead. This will stop working in a future version.\n"
           ])
         )
 
@@ -98,7 +98,7 @@ defmodule JaSerializer.PhoenixView do
           IO.ANSI.format([
             :red,
             :bright,
-            "warning: Please use errors.json-api instead. This will stop working in a future version.\n"
+            "warning: Please use errors.jsonapi instead. This will stop working in a future version.\n"
           ])
         )
 

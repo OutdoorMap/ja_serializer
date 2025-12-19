@@ -129,7 +129,7 @@ to work with JaSerializer, see [Getting Started with Phoenix](https://github.com
 Simply `use JaSerializer.PhoenixView` in your view (or in the Web module) and
 define your serializer as above.
 
-The `render("index.json-api", data)` and `render("show.json-api", data)` are defined
+The `render("index.jsonapi", data)` and `render("show.jsonapi", data)` are defined
 for you. You can just call render as normal from your controller.
 
 By specifying `include`s when calling the render function, you can override
@@ -140,12 +140,12 @@ defmodule PhoenixExample.ArticlesController do
   use PhoenixExample.Web, :controller
 
   def index(conn, _params) do
-    render conn, "index.json-api", data: Repo.all(Article)
+    render conn, "index.jsonapi", data: Repo.all(Article)
   end
 
   def show(conn, %{"id" => id}) do
     article = Repo.get(Article, id) |> Repo.preload([:comments])
-    render conn, "show.json-api", data: article,
+    render conn, "show.jsonapi", data: article,
       opts: [include: "comments"]
   end
 
@@ -156,7 +156,7 @@ defmodule PhoenixExample.ArticlesController do
       {:ok, article} ->
         conn
         |> put_status(201)
-        |> render("show.json-api", data: article)
+        |> render("show.jsonapi", data: article)
       {:error, changeset} ->
         conn
         |> put_status(422)
@@ -190,10 +190,10 @@ Depending on your version of Plug add the following to `config.exs`:
 Plug ~> "1.2.0"
 ```elixir
 config :phoenix, :format_encoders,
-  "json-api": Poison
+  "jsonapi": Poison
 
 config :mime, :types, %{
-  "application/vnd.api+json" => ["json-api"]
+  "application/vnd.api+json" => ["jsonapi"]
 }
 ```
 
@@ -207,10 +207,10 @@ mix deps.get
 Plug < "1.2.0"
 ```elixir
 config :phoenix, :format_encoders,
-  "json-api": Poison
+  "jsonapi": Poison
 
 config :plug, :mimes, %{
-  "application/vnd.api+json" => ["json-api"]
+  "application/vnd.api+json" => ["jsonapi"]
 }
 ```
 
@@ -225,7 +225,7 @@ And then add json api to your plug pipeline.
 
 ```elixir
 pipeline :api do
-  plug :accepts, ["json-api"]
+  plug :accepts, ["jsonapi"]
 end
 ```
 
@@ -237,18 +237,18 @@ plug.
 
 ```elixir
 pipeline :api do
-  plug :accepts, ["json-api"]
+  plug :accepts, ["jsonapi"]
   plug JaSerializer.ContentTypeNegotiation
   plug JaSerializer.Deserializer
 end
 ```
 
-If you're rendering JSON API errors, like `404.json-api`, then you _must_ add `json-api`
+If you're rendering JSON API errors, like `404.jsonapi`, then you _must_ add `jsonapi`
 to the `accepts` of your `render_errors` within your existing configuration in `config.exs`, like so:
 
 ```elixir
 config :phoenix, PhoenixExample.Endpoint,
-  render_errors: [view: PhoenixExample.ErrorView, accepts: ~w(html json json-api)]
+  render_errors: [view: PhoenixExample.ErrorView, accepts: ~w(html json jsonapi)]
 ```
 
 If you're rendering both JSON-API and HTML, you need to include the `html` option in the config:
@@ -256,7 +256,7 @@ If you're rendering both JSON-API and HTML, you need to include the `html` optio
 ```elixir
 config :phoenix, :format_encoders,
   html: Phoenix.Template.HTML,
-  "json-api": Poison
+  "jsonapi": Poison
 ```
 
 ## Testing controllers
@@ -315,7 +315,7 @@ page = %{
 JaSerializer.format(MySerializer, collection, conn, page: page)
 
 # In Phoenix Controller
-render conn, "index.json-api", data: collection, opts: [page: page]
+render conn, "index.jsonapi", data: collection, opts: [page: page]
 ```
 
 #### Builder
@@ -351,7 +351,7 @@ page = MyRepo.paginate(MyModel, params.page)
 JaSerializer.format(MySerializer, page, conn, [])
 
 # In Phoenix controller
-render conn, "index.json-api", data: page
+render conn, "index.jsonapi", data: page
 ```
 
 When integrating with Scrivener, the URLs generated will be based on the
@@ -359,7 +359,7 @@ When integrating with Scrivener, the URLs generated will be based on the
 option.
 
 ```elixir
-render conn, "index.json-api", data: page, opts: [base_url: "http://example.com/foos"]
+render conn, "index.jsonapi", data: page, opts: [base_url: "http://example.com/foos"]
 ```
 
 You can also configure `ja_serializer` to use a global default URL
@@ -390,7 +390,7 @@ meta_data = %{
 JaSerializer.format(MySerializer, data, conn, meta: meta_data)
 
 # In Phoenix controller
-render conn, "index.json-api", data: data, opts: [meta: meta_data]
+render conn, "index.jsonapi", data: data, opts: [meta: meta_data]
 ```
 
 ## Customization

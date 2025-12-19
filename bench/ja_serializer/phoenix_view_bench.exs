@@ -57,24 +57,24 @@ defmodule JaSerializer.PhoenixViewBench do
   bench(
     "render index one item small data",
     [context: @small],
-    do: BenchSmallView.render("index.json-api", data: context)
+    do: BenchSmallView.render("index.jsonapi", data: context)
   )
 
   bench(
     "render index one item map big data",
     [context: @big],
-    do: BenchBigView.render("index.json-api", data: context)
+    do: BenchBigView.render("index.jsonapi", data: context)
   )
 
   bench(
     "render index 25 items small data",
     [context: 1..25 |> Enum.map(fn _ -> @small end)],
-    do: BenchSmallView.render("index.json-api", data: context)
+    do: BenchSmallView.render("index.jsonapi", data: context)
   )
 
   bench(
     "render index 25 items map big data",
     [context: 1..25 |> Enum.map(fn _ -> @big end)],
-    do: BenchBigView.render("index.json-api", data: context)
+    do: BenchBigView.render("index.jsonapi", data: context)
   )
 end

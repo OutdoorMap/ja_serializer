@@ -21,8 +21,8 @@ defmodule JaSerializer.PhoenixViewTest do
     defstruct page_number: 3, total_pages: 5, page_size: 10
   end
 
-  test "render conn, index.json-api, data: data", c do
-    json = @view.render("index.json-api", conn: %{}, data: [c[:m1], c[:m2]])
+  test "render conn, index.jsonapi, data: data", c do
+    json = @view.render("index.jsonapi", conn: %{}, data: [c[:m1], c[:m2]])
     assert [a1, _a2] = json["data"]
     assert Map.has_key?(a1, "id")
     assert Map.has_key?(a1, "attributes")
@@ -39,14 +39,14 @@ defmodule JaSerializer.PhoenixViewTest do
       end)
 
     assert error_output =~
-             "warning: Please use index.json-api instead. This will stop working in a future version."
+             "warning: Please use index.jsonapi instead. This will stop working in a future version."
   end
 
-  test "render conn, index.json-api, articles: models", c do
+  test "render conn, index.jsonapi, articles: models", c do
     error_output =
       capture_io(:stderr, fn ->
         json =
-          @view.render("index.json-api", conn: %{}, articles: [c[:m1], c[:m2]])
+          @view.render("index.jsonapi", conn: %{}, articles: [c[:m1], c[:m2]])
 
         assert [a1, _a2] = json["data"]
         assert Map.has_key?(a1, "id")
@@ -57,10 +57,10 @@ defmodule JaSerializer.PhoenixViewTest do
              "Passing data via `:model`, `:articles` or `:article`"
   end
 
-  test "render conn, index.json-api, model: model with custom pagination", c do
+  test "render conn, index.jsonapi, model: model with custom pagination", c do
     json =
       @view.render(
-        "index.json-api",
+        "index.jsonapi",
         conn: %{},
         data: [c[:m1], c[:m2]],
         opts: [page: [first: "/v1/posts/foo"]]
@@ -72,11 +72,11 @@ defmodule JaSerializer.PhoenixViewTest do
     assert Map.has_key?(json, "links")
   end
 
-  test "render conn, index.json-api, model: model with custom pagination using urls with ports",
+  test "render conn, index.jsonapi, model: model with custom pagination using urls with ports",
        c do
     json =
       @view.render(
-        "index.json-api",
+        "index.jsonapi",
         conn: %{},
         data: [c[:m1], c[:m2]],
         opts: [page: [first: "http://localhost:4000/v1/posts/foo"]]
@@ -88,24 +88,24 @@ defmodule JaSerializer.PhoenixViewTest do
     assert Map.has_key?(json, "links")
   end
 
-  test "render conn, index.json-api, model: model with scrivener pagination",
+  test "render conn, index.jsonapi, model: model with scrivener pagination",
        c do
     model = %Scrivener.Page{entries: [c[:m1], c[:m2]], page_number: 1}
     conn = %Plug.Conn{query_params: %{}}
-    json = @view.render("index.json-api", conn: conn, data: model)
+    json = @view.render("index.jsonapi", conn: conn, data: model)
     assert [a1, _a2] = json["data"]
     assert Map.has_key?(a1, "id")
     assert Map.has_key?(a1, "attributes")
     assert Map.has_key?(json, "links")
   end
 
-  test "render conn, index.json-api, model: model with scrivener pagination and overriding base url",
+  test "render conn, index.jsonapi, model: model with scrivener pagination and overriding base url",
        c do
     model = %Scrivener.Page{entries: [c[:m1], c[:m2]], page_number: 1}
     conn = %Plug.Conn{query_params: %{}}
 
     json =
-      @view.render("index.json-api",
+      @view.render("index.jsonapi",
         conn: conn,
         data: model,
         opts: [base_url: "http://base-url.com"]
@@ -122,14 +122,14 @@ defmodule JaSerializer.PhoenixViewTest do
            }
   end
 
-  test "render conn, show.json-api, data: model", c do
-    json = @view.render("show.json-api", conn: %{}, data: c[:m1])
+  test "render conn, show.jsonapi, data: model", c do
+    json = @view.render("show.jsonapi", conn: %{}, data: c[:m1])
     assert Map.has_key?(json["data"], "id")
     assert Map.has_key?(json["data"], "attributes")
   end
 
-  test "render conn, show.json-api, data: nil" do
-    json = @view.render("show.json-api", conn: %{}, data: nil)
+  test "render conn, show.jsonapi, data: nil" do
+    json = @view.render("show.jsonapi", conn: %{}, data: nil)
     assert json["data"] == nil
   end
 
@@ -143,13 +143,13 @@ defmodule JaSerializer.PhoenixViewTest do
       end)
 
     assert error_output =~
-             "warning: Please use show.json-api instead. This will stop working in a future version.\n"
+             "warning: Please use show.jsonapi instead. This will stop working in a future version.\n"
   end
 
-  test "render conn, show.json-api, article: model", c do
+  test "render conn, show.jsonapi, article: model", c do
     error_output =
       capture_io(:stderr, fn ->
-        json = @view.render("show.json-api", conn: %{}, article: c[:m1])
+        json = @view.render("show.jsonapi", conn: %{}, article: c[:m1])
         assert Map.has_key?(json["data"], "id")
         assert Map.has_key?(json["data"], "attributes")
       end)
@@ -158,9 +158,9 @@ defmodule JaSerializer.PhoenixViewTest do
              "Passing data via `:model`, `:articles` or `:article`"
   end
 
-  test "render conn, 'errors.json-api', data: changeset" do
+  test "render conn, 'errors.jsonapi', data: changeset" do
     errors = Ecto.Changeset.add_error(%Ecto.Changeset{}, :title, "is invalid")
-    json = @view.render("errors.json-api", conn: %{}, data: errors)
+    json = @view.render("errors.jsonapi", conn: %{}, data: errors)
     assert Map.has_key?(json, "errors")
     assert [e1] = json["errors"]
     assert e1.source.pointer == "/data/attributes/title"
@@ -179,6 +179,6 @@ defmodule JaSerializer.PhoenixViewTest do
       end)
 
     assert error_output =~
-             "warning: Please use errors.json-api instead. This will stop working in a future version.\n"
+             "warning: Please use errors.jsonapi instead. This will stop working in a future version.\n"
   end
 end
